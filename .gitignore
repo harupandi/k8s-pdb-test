@@ -1,0 +1,15 @@
+# Secrets / credentials
+.env
+.env.*
+*.kubeconfig
+kubeconfig*
+*.pem
+*.key
+
+# Local scratch and editor files
+*.tmp
+*.swp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
