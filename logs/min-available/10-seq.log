@@ -1,0 +1,35 @@
+== Config: replicas=10 drains=2 mode=sequential minAvailable=1 extra_node=0
+== Cordon test-pdb-worker test-pdb-worker2 (simulated removed nodes)
+== State before drain
+   pods on       2 test-pdb-worker3
+   pods on       3 test-pdb-worker4
+   pods on       2 test-pdb-worker5
+   pods on       3 test-pdb-worker6
+NAME    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+nginx   1               N/A               9                     9s
+
+== Drain #1: test-pdb-worker3
+-- nodes drained: test-pdb-worker3   (drain exit codes: 0)
+-- PDB eviction refusals: 0 | min ready during drain: 8/10 | seconds below 10 ready: 57
+-- final: 9/10 ready, 1 Pending, PDB allows 8
+   pods on       1 <none>
+   pods on       3 test-pdb-worker4
+   pods on       3 test-pdb-worker5
+   pods on       3 test-pdb-worker6
+   pod/nginx-59784c74b-sxs6c: Warning  FailedScheduling  68s (x2 over 68s)  default-scheduler  0/7 nodes are available: 1 node(s) had untolerated taint(s), 3 Too many pods, 3 node(s) were unschedulable. preemption: 0/7 nodes are available: 3 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+RESULT test-pdb-worker3: FAIL - drain exited 0 but only 9/10 ready, 1 Pending (not enough pod slots)
+
+== Drain #2: test-pdb-worker4
+-- nodes drained: test-pdb-worker4   (drain exit codes: 0)
+-- PDB eviction refusals: 0 | min ready during drain: 6/10 | seconds below 10 ready: 57
+-- final: 6/10 ready, 4 Pending, PDB allows 5
+   pods on       4 <none>
+   pods on       3 test-pdb-worker5
+   pods on       3 test-pdb-worker6
+   pod/nginx-59784c74b-4nl8v: Warning  FailedScheduling  67s (x4 over 68s)  default-scheduler  0/7 nodes are available: 1 node(s) had untolerated taint(s), 2 Too many pods, 4 node(s) were unschedulable. preemption: 0/7 nodes are available: 2 No preemption victims found for incoming pod, 5 Preemption is not helpful for scheduling.
+   pod/nginx-59784c74b-9hxst: Warning  FailedScheduling  67s (x3 over 68s)  default-scheduler  0/7 nodes are available: 1 node(s) had untolerated taint(s), 2 Too many pods, 4 node(s) were unschedulable. preemption: 0/7 nodes are available: 2 No preemption victims found for incoming pod, 5 Preemption is not helpful for scheduling.
+   pod/nginx-59784c74b-dcz86: Warning  FailedScheduling  67s (x3 over 68s)  default-scheduler  0/7 nodes are available: 1 node(s) had untolerated taint(s), 2 Too many pods, 4 node(s) were unschedulable. preemption: 0/7 nodes are available: 2 No preemption victims found for incoming pod, 5 Preemption is not helpful for scheduling.
+   pod/nginx-59784c74b-sxs6c: Warning  FailedScheduling  2m16s (x2 over 2m16s)  default-scheduler  0/7 nodes are available: 1 node(s) had untolerated taint(s), 3 Too many pods, 3 node(s) were unschedulable. preemption: 0/7 nodes are available: 3 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling.
+RESULT test-pdb-worker4: FAIL - drain exited 0 but only 6/10 ready, 4 Pending (not enough pod slots)
+
+== Cleanup with ./cleanup.sh

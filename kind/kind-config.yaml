@@ -1,0 +1,89 @@
+# Production-like layout: 8 schedulable workers (3 "system" pool + 5 "prod" pool) and 1 spare
+# worker that the test script keeps cordoned (uncordoned with EXTRA_NODE=1 to simulate a surge node).
+# Every worker is limited to 30 pods like the Azure CNI nodes. kindnet and kube-proxy use 2 of them
+# and scripts/gen-fillers.sh adds 11 placeholder daemonset pods, so each node has 13 daemonset pods and
+# 17 workload slots, as in production.
+# Create with: kind create cluster --name test-pdb --config kind/kind-config.yaml
+# (the previous 6-worker layout is kept in kind/kind-config.6-workers.yaml)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # NodePort inside the node
+        hostPort: 8080         # port on your machine
+  # --- system pool (3 nodes) ---
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=system"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=system"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=system"
+  # --- prod pool (5 nodes) ---
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"
+  # --- spare prod node (kept cordoned unless EXTRA_NODE=1) ---
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            max-pods: "30"
+            node-labels: "agentpool=prod"   # sim-role=spare is added by recreate-cluster.sh (a comma in this value broke the join)
